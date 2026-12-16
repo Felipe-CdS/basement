@@ -28,4 +28,3 @@ function addItems() {
 
 addItems();
 
-document.getElementById("noise").volume = 0.15;

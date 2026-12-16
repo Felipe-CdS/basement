@@ -51,7 +51,32 @@ templ StaticHome(d StaticHomeData) {
 							<a href="/secrets">*********</a>
 						</li>
 					</ul>
+					<hr class="my-5 w-11/12"/>
 				}
+				<div class="w-11/12 flex items-center justify-evenly">
+					<button
+						id="noise-btn"
+						onclick="toggleRain(this);"
+						class="group flex justify-center items-center border p-1.5"
+					>
+						<img id="noise-img-btn" class="invert w-5" src="assets/img/rain.svg"/>
+						<audio id="noise" class="hidden" loop controls src="/assets/audio/rain.mp3"></audio>
+					</button>
+					if d.LoggedUser {
+						<button
+							onclick="decToBase(this, 8);"
+							class="group flex justify-center items-center border p-1.5 active:bg-gray-300"
+						>
+							<img class="invert w-5 group-active:invert-0" src="assets/img/octa.svg"/>
+						</button>
+						<button
+							onclick="decToBase(this, 16);"
+							class="group flex justify-center items-center border p-1.5 active:bg-gray-300"
+						>
+							<img class="invert w-5 group-active:invert-0" src="assets/img/hexa.svg"/>
+						</button>
+					}
+				</div>
 			</div>
 			<div class="flex overflow-hidden flex-col px-10 w-2/3">
 				<div
@@ -60,9 +85,16 @@ templ StaticHome(d StaticHomeData) {
 						background-position: 0% 80%;"
 				>
 					if d.LoggedUser {
-						<button onclick="decToHex(this);" class="cursor-pointer absolute left-0 w-1/12 h-1/6"></button>
+						<button
+							onclick="logout();"
+							class="cursor-pointer absolute right-0 w-1/12 h-1/6"
+						></button>
+					} else {
+						<a
+							href="/login"
+							class="cursor-pointer absolute right-0 w-1/12 h-1/6"
+						></a>
 					}
-					<a href="/login" class="absolute right-0 w-1/12 h-1/6"></a>
 				</div>
 				{ children... }
 				<span class="mx-auto text-sm mt-10">
