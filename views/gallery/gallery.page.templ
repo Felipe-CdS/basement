@@ -5,8 +5,8 @@ import (
 	layouts_view "nugu.dev/basement/views/layouts"
 )
 
-css bgImg(bucketURL string, imgName string) {
-	background-image: { fmt.Sprintf("url(%s%s)", bucketURL, imgName) };
+css bgImg(imgName string) {
+	background-image: { fmt.Sprintf("url(gallery/file/%s)", imgName) };
 	background-color: #cccccc;
 }
 
@@ -41,25 +41,27 @@ templ Gallery(viewComponent templ.Component) {
 			@UploadDialog()
 			@PhotoViewerModal()
 		</div>
-		<script src="/assets/js/htmx-2.0.4.min.js"></script>
-		<script src="/assets/js/alpine-3.14.8.min.js"></script>
 	}
 }
 
 templ GridView(o []BucketBodyView, bucketURL string) {
 	<div class="grid grid-cols-10 gap-2 w-full auto-rows-[20rem]">
 		for _, x := range o {
-			<button
-				@click={ fmt.Sprintf("modalOpen = true; openImgURL = '%s%s'; document.body.classList.add('no-scroll');", bucketURL, x.Name) }
-				class={ bgImg(bucketURL, x.Name), "bg-cover bg-center cursor-pointer" }
-			></button>
+			if x.Name != ".DS_Store" {
+				<button
+					@click={ fmt.Sprintf("modalOpen = true; openImgURL = '/gallery/file/%s'; document.body.classList.add('no-scroll');", x.Name) }
+					class={ bgImg(x.Name), "bg-cover bg-center cursor-pointer" }
+				></button>
+			}
 		}
 	</div>
 }
 
 templ ListView(names []string, bucketURL string) {
 	for _, n := range names {
-		<a href={ templ.SafeURL(fmt.Sprintf("%s%s", bucketURL, n)) }>{ n }</a>
+		if n != ".DS_Store" {
+			<a href={ templ.SafeURL(fmt.Sprintf("%s%s", bucketURL, n)) }>{ n }</a>
+		}
 	}
 }
 

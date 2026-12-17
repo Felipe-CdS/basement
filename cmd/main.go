@@ -8,6 +8,7 @@ import (
 
 	"github.com/joho/godotenv"
 
+	"nugu.dev/basement/internal/depotclient"
 	"nugu.dev/basement/pkg/models/sqlite"
 )
 
@@ -18,11 +19,14 @@ var GitShortSHA string
 var BuildTime string
 
 type application struct {
-	AuthToken            string
-	ReadBucketURL        string
-	RWBucketURL          string
+	AuthToken     string
+	ReadBucketURL string
+	RWBucketURL   string
+
 	activitiesRepository *sqlite.ActivityRepository
 	tagsRepository       *sqlite.TagRepository
+
+	DepotClient *depotclient.Client
 
 	GitTag      string
 	GitShortSHA string
@@ -30,12 +34,13 @@ type application struct {
 }
 
 func main() {
-
 	if err := godotenv.Load(); err != nil {
 		log.Fatal("Fail .env")
 	}
 
 	db := sqlite.NewSQLiteDB(false) // true for tests database
+
+	dc := depotclient.New(os.Getenv("DEPOT_URL"))
 
 	app := &application{
 		AuthToken:   "123",
@@ -45,6 +50,8 @@ func main() {
 
 		ReadBucketURL: os.Getenv("PUBLIC_SINGLE_READ_BUCKET"),
 		RWBucketURL:   os.Getenv("PRIVATE_LIST_RW_BUCKET"),
+
+		DepotClient: dc,
 
 		activitiesRepository: &sqlite.ActivityRepository{Db: db},
 		tagsRepository:       &sqlite.TagRepository{Db: db},

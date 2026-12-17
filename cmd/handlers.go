@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"net/http"
-	"os"
 	"strings"
 	"time"
 
@@ -97,12 +96,13 @@ func (app *application) GetAuthTokens(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dat, err := os.ReadFile("tokens")
+	t, err := app.DepotClient.GetFile("tokens")
+
 	if err != nil {
 		http.Error(w, fmt.Errorf("Broken tokens file").Error(), http.StatusInternalServerError)
 		return
 	}
 
-	w.Write(dat)
+	w.Write(t)
 	return
 }

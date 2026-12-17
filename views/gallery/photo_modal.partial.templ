@@ -3,7 +3,7 @@ package gallery_view
 templ PhotoViewerModal() {
 	<div
 		x-ref="photoDialog"
-		class="flex absolute top-0 left-0 z-10 w-full h-screen bg-black bg-opacity-90 backdrop-blur-sm"
+		class="full-width flex z-50 bg-black/80 backdrop-blur-sm"
 		x-show="modalOpen"
 		x-on:keyup.escape="modalOpen = false; document.body.classList.remove('no-scroll');"
 	>

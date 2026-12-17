@@ -25,12 +25,17 @@ func (a *application) routes() *http.ServeMux {
 	})
 
 	mux.HandleFunc("/gallery", func(w http.ResponseWriter, r *http.Request) {
-
 		if err := a.AuthMiddleware(w, r); err != nil {
 			return
 		}
-
 		a.Gallery(w, r)
+	})
+
+	mux.HandleFunc("/gallery/file/{fn}", func(w http.ResponseWriter, r *http.Request) {
+		if err := a.AuthMiddleware(w, r); err != nil {
+			return
+		}
+		a.GetGalleryFile(w, r)
 	})
 
 	mux.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {

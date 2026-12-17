@@ -9,6 +9,20 @@
 	src: url('/assets/fonts/NotoSerifKR.ttf') format('truetype');
 }
 
+@utility no-scroll {
+	overflow: hidden;
+  height: 100dvh;
+}
+
+@utility full-width {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+}
+
 @theme {
   --font-sans: "Inconsolata", sans-serif;
   --font-kr: "Noto Serif KR", sans-serif;

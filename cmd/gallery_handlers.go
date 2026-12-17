@@ -9,16 +9,15 @@ import (
 )
 
 func (app *application) Gallery(w http.ResponseWriter, r *http.Request) {
-
 	if r.Method == "PUT" {
 		putGallery(w, r, app.RWBucketURL)
 		return
 	}
 
-	namesList, err := GetBucketList(app.RWBucketURL)
+	namesList, err := app.DepotClient.GetGalleryNameList()
 
 	if err != nil {
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		http.Error(w, "Depot error", http.StatusInternalServerError)
 		return
 	}
 
@@ -32,6 +31,30 @@ func (app *application) Gallery(w http.ResponseWriter, r *http.Request) {
 		component = gallery_view.Gallery(templ.NopComponent)
 	}
 	component.Render(r.Context(), w)
+}
+
+func (app *application) GetGalleryFile(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "GET" {
+		http.Error(w, fmt.Errorf("Wrong method or unauthorized").Error(), http.StatusNotFound)
+		return
+	}
+
+	filename := r.PathValue("fn")
+
+	if filename == "" {
+		http.Error(w, fmt.Errorf("File not found").Error(), http.StatusNotFound)
+		return
+	}
+
+	f, err := app.DepotClient.GetFile(fmt.Sprintf("gallery/%s", filename))
+
+	if err != nil {
+		http.Error(w, fmt.Errorf("Error reading file").Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Write(f)
+	return
 }
 
 func getGridGallery(namesList []string, readBucketURL string) templ.Component {
@@ -76,7 +99,7 @@ func putGallery(w http.ResponseWriter, r *http.Request, bucketURL string) {
 
 			defer f.Close()
 
-			PutInBucket(bucketURL, f, header.Filename, int(header.Size))
+			// PutInBucket(bucketURL, f, header.Filename, int(header.Size))
 		}
 	}
 
