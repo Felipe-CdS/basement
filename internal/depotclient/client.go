@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 )
 
@@ -25,6 +26,7 @@ func (dc *Client) GetFile(fn string) ([]byte, error) {
 	depotResp, err := http.Get(fmt.Sprintf("%s/file?fn=%s", dc.depotURL, fn))
 
 	if err != nil {
+		log.Println(err)
 		return nil, fmt.Errorf("Connection to depot failed")
 	}
 
@@ -32,6 +34,7 @@ func (dc *Client) GetFile(fn string) ([]byte, error) {
 	fb, err = io.ReadAll(depotResp.Body)
 
 	if err != nil {
+		log.Println(err)
 		return nil, fmt.Errorf("Failed reading depot response")
 	}
 
@@ -42,6 +45,7 @@ func (dc *Client) GetGalleryNameList() ([]string, error) {
 	depotResp, err := http.Get(fmt.Sprintf("%s/folder?fn=gallery", dc.depotURL))
 
 	if err != nil {
+		log.Println(err)
 		return nil, fmt.Errorf("Connection to depot failed")
 	}
 
@@ -49,6 +53,7 @@ func (dc *Client) GetGalleryNameList() ([]string, error) {
 	buf, err = io.ReadAll(depotResp.Body)
 
 	if err != nil {
+		log.Println(err)
 		return nil, fmt.Errorf("Failed reading depot response 1")
 	}
 
@@ -56,6 +61,7 @@ func (dc *Client) GetGalleryNameList() ([]string, error) {
 	err = json.Unmarshal(buf, &fns)
 
 	if err != nil {
+		log.Println(err)
 		return nil, fmt.Errorf("Failed reading depot response 2")
 	}
 
