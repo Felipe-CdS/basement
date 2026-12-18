@@ -10,7 +10,7 @@ css bgImg(imgName string) {
 	background-color: #cccccc;
 }
 
-templ Gallery(viewComponent templ.Component) {
+templ Gallery(viewComponent templ.Component, filesQuant int) {
 	@layouts_view.Base() {
 		<div
 			class="relative p-10"
@@ -35,6 +35,7 @@ templ Gallery(viewComponent templ.Component) {
 					<img class="size-10 invert" src="/assets/img/upload.svg"/>
 				</button>
 			</div>
+			<p>{ fmt.Sprintf("%d files", filesQuant) }</p>
 			<div id="gallery-view" class="flex flex-col">
 				@viewComponent
 			</div>

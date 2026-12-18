@@ -17,18 +17,15 @@ func (app *application) Gallery(w http.ResponseWriter, r *http.Request) {
 	namesList, err := app.DepotClient.GetGalleryNameList()
 
 	if err != nil {
-		http.Error(w, "Depot error", http.StatusInternalServerError)
-		return
+		namesList = make([]string, 0)
 	}
 
 	var component templ.Component
 	switch viewType := r.URL.Query().Get("v"); viewType {
 	case "grid":
-		component = gallery_view.Gallery(getGridGallery(namesList, app.ReadBucketURL))
-	case "list":
-		component = gallery_view.Gallery(getListGallery(namesList, app.ReadBucketURL))
+		component = gallery_view.Gallery(getGridGallery(namesList, app.ReadBucketURL), len(namesList))
 	default:
-		component = gallery_view.Gallery(templ.NopComponent)
+		component = gallery_view.Gallery(getListGallery(namesList, app.ReadBucketURL), len(namesList))
 	}
 	component.Render(r.Context(), w)
 }

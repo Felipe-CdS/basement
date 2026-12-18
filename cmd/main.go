@@ -26,7 +26,8 @@ type application struct {
 	activitiesRepository *sqlite.ActivityRepository
 	tagsRepository       *sqlite.TagRepository
 
-	DepotClient *depotclient.Client
+	DepotClient    *depotclient.Client
+	DepotSignature string
 
 	GitTag      string
 	GitShortSHA string
@@ -38,9 +39,16 @@ func main() {
 		log.Fatal("Fail .env")
 	}
 
-	db := sqlite.NewSQLiteDB(false) // true for tests database
+	dc, err := depotclient.New(
+		os.Getenv("DEPOT_URL"),
+		os.Getenv("DEPOT_SIGNATURE"),
+	)
 
-	dc := depotclient.New(os.Getenv("DEPOT_URL"))
+	if err != nil {
+		log.Fatal(err.Error())
+	}
+
+	db := sqlite.NewSQLiteDB(false) // true for tests database
 
 	app := &application{
 		AuthToken:   "123",
