@@ -1,9 +1,9 @@
 package main
 
 import (
-	"log"
 	"net/http"
 
+	"gopkg.in/yaml.v3"
 	"nugu.dev/basement/pkg/models"
 	layouts_view "nugu.dev/basement/views/layouts"
 	secrets_view "nugu.dev/basement/views/secrets"
@@ -125,11 +125,17 @@ func (a *application) routes() *http.ServeMux {
 	})
 
 	mux.HandleFunc("/changelog", func(w http.ResponseWriter, r *http.Request) {
-		var changelog, err = ReadChangelogFile()
+		var changelog *models.Changelog
+		depotFile, err := a.DepotClient.GetFile("changelog.yaml")
 
 		if err != nil {
-			changelog = &models.Changelog{}
-			log.Println(err)
+			depotFile = make([]byte, 0)
+		}
+
+		if err := yaml.Unmarshal(depotFile, &changelog); err != nil {
+			changelog = &models.Changelog{
+				Entries: make([]models.ChangelogEntry, 0),
+			}
 		}
 
 		component := static_views.Changelog(
